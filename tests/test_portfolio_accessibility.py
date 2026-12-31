@@ -12,6 +12,8 @@ class PortfolioParser(HTMLParser):
         self.project_cards = []
         self.media_links = []
         self.github_profile_links = []
+        self.skip_link = None
+        self.main_attrs = None
         self._card = None
         self._heading = False
         self._link = None
@@ -20,6 +22,10 @@ class PortfolioParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = attrs.get("class", "").split()
+        if tag == "a" and "skip-link" in classes:
+            self.skip_link = attrs
+        if tag == "main":
+            self.main_attrs = attrs
         if tag == "article" and "project" in classes:
             self._card = {"title": "", "text": "", "links": []}
             self.project_cards.append(self._card)
@@ -62,6 +68,13 @@ class PortfolioAccessibilityTests(unittest.TestCase):
         parser = PortfolioParser()
         parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
         cls.parser = parser
+
+    def test_skip_link_target_is_programmatically_focusable(self):
+        self.assertIsNotNone(self.parser.skip_link)
+        self.assertEqual(self.parser.skip_link.get("href"), "#main")
+        self.assertIsNotNone(self.parser.main_attrs)
+        self.assertEqual(self.parser.main_attrs.get("id"), "main")
+        self.assertEqual(self.parser.main_attrs.get("tabindex"), "-1")
 
     def test_flowops_is_the_lead_project_with_simulated_demo_boundary(self):
         first = self.parser.project_cards[0]

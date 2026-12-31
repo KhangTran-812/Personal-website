@@ -100,6 +100,9 @@ input, textarea { caret-color: var(--color-accent); }
 }
 .skip-link:focus { left: var(--space-md); top: var(--space-md); }
 
+/* Programmatic focus target for the skip link; no outline around the page body. */
+main:focus { outline: none; }
+
 /* ---------- header ---------- */
 .site-header {
   position: sticky;
